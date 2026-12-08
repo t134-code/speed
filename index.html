@@ -1,0 +1,2408 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>南一版六上數學｜速率大對決 PK 賽（豪華動畫音效版）</title>
+<style>
+  :root {
+    --red-main: #e63946;
+    --red-dark: #9e1924;
+    --red-light: #ffccd1;
+    --blue-main: #1d3557;
+    --blue-bright: #2a6f97;
+    --blue-light: #cce3f5;
+    --gold: #ffb703;
+    --bg-dark: #141627;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+  }
+
+  body, html {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--bg-dark);
+    color: #fff;
+    overflow: hidden;
+  }
+
+  @keyframes frenzyBg {
+    0% { background-color: #2b091c; }
+    50% { background-color: #520d32; }
+    100% { background-color: #2b091c; }
+  }
+  body.frenzy-mode {
+    animation: frenzyBg 0.8s infinite;
+  }
+
+  .screen {
+    display: none;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+  }
+  .screen.active {
+    display: flex;
+  }
+
+  /* ================= 首頁設定 ================= */
+  #home-screen {
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    background: radial-gradient(circle at center, #252a48 0%, #111322 100%);
+    overflow-y: auto;
+  }
+
+  .title-banner {
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .title-banner h1 {
+    font-size: clamp(1.6rem, 3.8vw, 2.8rem);
+    margin: 0;
+    color: var(--gold);
+    text-shadow: 0 4px 12px rgba(0,0,0,0.7);
+    letter-spacing: 2px;
+  }
+  .title-banner p {
+    margin: 4px 0 0;
+    color: #a8dadc;
+    font-size: 1rem;
+  }
+
+  .setup-container {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 20px;
+    width: 100%;
+    max-width: 900px;
+    border: 2px solid rgba(255,255,255,0.15);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+  }
+
+  .team-inputs {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .team-box {
+    flex: 1;
+    min-width: 210px;
+    padding: 12px;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .team-box.red { background: linear-gradient(135deg, #b81d2a, #e63946); }
+  .team-box.blue { background: linear-gradient(135deg, #1d3557, #2a6f97); }
+  .team-box label { font-weight: bold; font-size: 1rem; }
+  .team-box input {
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: none;
+    font-size: 1.05rem;
+    font-weight: bold;
+    text-align: center;
+  }
+
+  .options-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .toggle-group {
+    display: flex;
+    gap: 8px;
+    background: rgba(0,0,0,0.25);
+    padding: 6px;
+    border-radius: 12px;
+  }
+  .mode-btn {
+    flex: 1;
+    padding: 9px 6px;
+    border-radius: 9px;
+    border: 2px solid transparent;
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .mode-btn.selected {
+    background: var(--gold);
+    color: #000;
+    border-color: #fff;
+  }
+
+  .stage-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .stage-card {
+    background: #fff;
+    color: #1d3557;
+    border-radius: 14px;
+    padding: 14px;
+    cursor: pointer;
+    border: 4px solid transparent;
+    transition: transform 0.2s, border-color 0.2s;
+    text-align: center;
+  }
+  .stage-card:hover { transform: translateY(-3px); }
+  .stage-card.selected {
+    border-color: var(--gold);
+    background: #fffdf0;
+    box-shadow: 0 0 20px rgba(255, 183, 3, 0.5);
+  }
+  .stage-card h3 { margin: 0 0 6px; font-size: 1.18rem; color: #e63946; }
+  .stage-card p { margin: 0; font-size: 0.88rem; color: #444; line-height: 1.35; }
+
+  .action-bar {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+  }
+  .btn-start {
+    flex: 2;
+    padding: 14px;
+    font-size: 1.3rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(90deg, #ff9f1c, #ffbf69);
+    color: #000;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #c77400;
+  }
+  .btn-start:active { transform: translateY(3px); box-shadow: 0 2px 0 #c77400; }
+
+  .btn-rank {
+    flex: 1;
+    padding: 14px;
+    font-size: 1.05rem;
+    font-weight: bold;
+    border: 2px solid #a8dadc;
+    border-radius: 14px;
+    background: transparent;
+    color: #a8dadc;
+    cursor: pointer;
+  }
+
+  /* ================= 遊戲主畫面與頂部動態賽道 ================= */
+  #game-screen {
+    position: relative;
+  }
+
+  .top-hud {
+    height: 52px;
+    background: rgba(0, 0, 0, 0.85);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 14px;
+    z-index: 50;
+    border-bottom: 2px solid rgba(255,255,255,0.15);
+  }
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .timer-box {
+    font-size: 1.65rem;
+    font-weight: 900;
+    color: var(--gold);
+    background: #222;
+    padding: 2px 18px;
+    border-radius: 30px;
+    border: 2px solid var(--gold);
+    transition: all 0.2s;
+  }
+  /* 最後 20 秒紅光心跳脈衝 */
+  .timer-box.urgent {
+    color: #fff;
+    background: #e63946;
+    border-color: #fff;
+    box-shadow: 0 0 18px #ff0044;
+    animation: heartbeat 0.55s infinite;
+  }
+  @keyframes heartbeat {
+    0% { transform: scale(1); box-shadow: 0 0 10px #ff0044; }
+    25% { transform: scale(1.16); box-shadow: 0 0 26px #ff0044; }
+    45% { transform: scale(1.04); }
+    70% { transform: scale(1.14); box-shadow: 0 0 24px #ff0044; }
+    100% { transform: scale(1); }
+  }
+
+  .hud-btn {
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .hud-btn.off {
+    opacity: 0.5;
+    background: rgba(255,0,0,0.2);
+  }
+
+  /* 動態捲動賽道 Canvas 容器 */
+  .racetrack-wrapper {
+    width: 100%;
+    height: 76px;
+    background: #2b2d42;
+    position: relative;
+    border-bottom: 3px solid var(--gold);
+    flex-shrink: 0;
+  }
+  #race-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .frenzy-banner {
+    display: none;
+    position: absolute;
+    top: 52px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, #ff0055, #ff9900);
+    color: #fff;
+    padding: 2px 20px;
+    border-radius: 0 0 12px 12px;
+    font-weight: bold;
+    font-size: 0.9rem;
+    z-index: 45;
+    box-shadow: 0 4px 12px rgba(255,0,85,0.7);
+  }
+  body.frenzy-mode .frenzy-banner { display: block; }
+
+  /* 雙人競技場容器 */
+  .arena {
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    height: calc(100% - 128px);
+    overflow: hidden;
+  }
+
+  .arena.tabletop-mode {
+    flex-direction: column;
+  }
+  .arena.tabletop-mode .player-zone.blue {
+    transform: rotate(180deg);
+    border-bottom: 4px solid var(--gold);
+    border-right: none;
+  }
+
+  .player-zone {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .player-zone.red {
+    background: linear-gradient(180deg, rgba(158,25,36,0.35) 0%, rgba(20,22,39,0.92) 100%);
+    border-right: 3px solid rgba(255,255,255,0.2);
+  }
+  .player-zone.blue {
+    background: linear-gradient(180deg, rgba(29,53,87,0.45) 0%, rgba(20,22,39,0.92) 100%);
+  }
+
+  .player-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 12px;
+    margin-bottom: 8px;
+  }
+  .red .player-header { background: var(--red-main); }
+  .blue .player-header { background: var(--blue-bright); }
+
+  .p-name-area {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    flex-wrap: wrap;
+  }
+  .q-progress {
+    background: rgba(0,0,0,0.35);
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+  }
+  .relay-badge {
+    background: #ffb703;
+    color: #000;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 900;
+  }
+
+  .p-score-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .combo-badge {
+    display: none;
+    background: linear-gradient(45deg, #ff5400, #ffbd00);
+    color: #000;
+    font-weight: 900;
+    padding: 2px 9px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    animation: flameBounce 0.4s infinite alternate;
+  }
+  .combo-badge.active { display: inline-block; }
+  @keyframes flameBounce {
+    from { transform: scale(1); }
+    to { transform: scale(1.12); }
+  }
+
+  .score-num {
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: #fff;
+  }
+
+  .question-card {
+    background: #fff;
+    color: #111;
+    border-radius: 14px;
+    padding: 12px 14px;
+    min-height: 82px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    box-shadow: 0 5px 12px rgba(0,0,0,0.3);
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .q-tag {
+    position: absolute;
+    top: 5px;
+    left: 10px;
+    font-size: 0.72rem;
+    background: #eee;
+    color: #555;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-weight: bold;
+  }
+  .q-text {
+    font-size: clamp(1rem, 1.85vw, 1.28rem);
+    font-weight: bold;
+    line-height: 1.4;
+    margin-top: 8px;
+  }
+
+  .interaction-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+  }
+
+  /* 關卡 1：公式卡牌槽與選項（含運算符號） */
+  .formula-slots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .f-slot {
+    min-width: 64px;
+    height: 44px;
+    border: 2px dashed rgba(255,255,255,0.5);
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.1rem;
+    font-weight: bold;
+    background: rgba(0,0,0,0.25);
+    padding: 0 8px;
+    transition: all 0.15s;
+  }
+  .f-slot.op-slot {
+    min-width: 44px;
+    border-color: rgba(255, 183, 3, 0.7);
+    color: var(--gold);
+  }
+  .f-slot.eq-fixed {
+    min-width: 36px;
+    border-style: solid;
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255,255,255,0.3);
+    color: #fff;
+  }
+  .f-slot.filled {
+    border-style: solid;
+    border-color: var(--gold);
+    background: #fff;
+    color: #1d3557;
+  }
+  .f-slot.op-slot.filled {
+    background: var(--gold);
+    color: #000;
+    font-size: 1.35rem;
+  }
+
+  .card-pool {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .f-card-btn {
+    padding: 10px 14px;
+    font-size: 1.15rem;
+    font-weight: bold;
+    border-radius: 11px;
+    border: none;
+    background: #fff;
+    color: #1d3557;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #bbb;
+  }
+  .f-card-btn.op-card {
+    background: #ffd166;
+    color: #000;
+    min-width: 48px;
+    font-size: 1.35rem;
+    box-shadow: 0 4px 0 #c79200;
+  }
+  .f-card-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #bbb; }
+  .f-card-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .formula-controls {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+  }
+  .btn-clear {
+    padding: 9px 18px;
+    border-radius: 10px;
+    border: none;
+    background: #6c757d;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .btn-submit-formula {
+    padding: 9px 24px;
+    border-radius: 10px;
+    border: none;
+    background: #2ec4b6;
+    color: #000;
+    font-size: 1.1rem;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  /* 關卡 2：四選一 Kahoot 色塊 */
+  .choices-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    height: 100%;
+    max-height: 220px;
+  }
+  .choice-btn {
+    border: none;
+    border-radius: 13px;
+    color: #fff;
+    font-size: clamp(1rem, 1.75vw, 1.25rem);
+    font-weight: bold;
+    padding: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.35);
+    transition: transform 0.1s;
+  }
+  .choice-btn:active { transform: translateY(3px); }
+  .choice-btn:nth-child(1) { background: #e21b3c; }
+  .choice-btn:nth-child(2) { background: #1368ce; }
+  .choice-btn:nth-child(3) { background: #d89e00; }
+  .choice-btn:nth-child(4) { background: #26890c; }
+
+  /* 關卡 3：大按鍵數字盤（含小數點 . 與分數斜線 / ） */
+  .numpad-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .num-display {
+    width: 100%;
+    max-width: 340px;
+    background: #111;
+    border: 3px solid var(--gold);
+    border-radius: 10px;
+    padding: 6px 12px;
+    font-size: 1.4rem;
+    font-weight: bold;
+    color: #00f5d4;
+    text-align: right;
+    min-height: 42px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .num-unit {
+    font-size: 0.9rem;
+    color: #aaa;
+  }
+  .numpad-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    width: 100%;
+    max-width: 340px;
+  }
+  .num-btn {
+    padding: 10px 0;
+    font-size: 1.22rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 9px;
+    background: #f1faee;
+    color: #1d3557;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #a8dadc;
+  }
+  .num-btn:active { transform: translateY(2px); }
+  .num-btn.sym-btn { background: #e0fbfc; color: #005f73; }
+  .num-btn.action-del { background: #ffb703; color: #000; }
+  .num-btn.action-ok {
+    background: #2ec4b6;
+    color: #000;
+    grid-column: span 2;
+  }
+
+  /* 狀態遮罩層 */
+  .overlay-mask {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 12, 24, 0.93);
+    z-index: 30;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 16px;
+    border-radius: 14px;
+  }
+  .overlay-mask.active { display: flex; }
+
+  /* 冰霜結冰道具特效 */
+  .overlay-mask.ice-mask {
+    background: radial-gradient(circle, rgba(144, 224, 239, 0.78) 0%, rgba(0, 119, 182, 0.92) 100%);
+    backdrop-filter: blur(4px);
+    border: 4px solid #caf0f8;
+    box-shadow: inset 0 0 40px #ffffff;
+  }
+  .snowflake-anim {
+    font-size: 2.6rem;
+    animation: snowSpin 2s linear infinite;
+  }
+  @keyframes snowSpin {
+    0% { transform: rotate(0deg) scale(1); }
+    50% { transform: rotate(180deg) scale(1.2); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+
+  /* 答錯劇烈震動 0.4 秒 */
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    15%, 45%, 75% { transform: translateX(-12px); }
+    30%, 60%, 90% { transform: translateX(12px); }
+  }
+  .shake-anim {
+    animation: shake 0.4s;
+  }
+
+  .tip-box {
+    background: #fff3cd;
+    color: #856404;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: bold;
+    margin-top: 8px;
+    border: 2px solid #ffeeba;
+    max-width: 95%;
+  }
+
+  /* SVG 速率線段圖鷹架 */
+  .svg-scaffold {
+    margin-top: 8px;
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 6px;
+    width: 92%;
+    max-width: 340px;
+  }
+
+  /* 神秘寶箱彈跳與金色光暈呼吸動畫 */
+  .chest-row {
+    display: flex;
+    gap: 16px;
+    margin-top: 14px;
+  }
+  .chest-btn {
+    font-size: 2.8rem;
+    background: linear-gradient(145deg, #ffd166, #f77f00);
+    border: 3px solid #fff;
+    border-radius: 18px;
+    padding: 12px 18px;
+    cursor: pointer;
+    animation: chestBounceGlow 0.6s infinite alternate;
+  }
+  @keyframes chestBounceGlow {
+    from {
+      transform: translateY(0) scale(1) rotate(-4deg);
+      box-shadow: 0 0 12px rgba(255, 209, 102, 0.6);
+    }
+    to {
+      transform: translateY(-10px) scale(1.1) rotate(4deg);
+      box-shadow: 0 0 28px rgba(255, 215, 0, 1), 0 0 45px rgba(255, 165, 0, 0.8);
+    }
+  }
+
+  /* 浮動得分與連擊文字 */
+  .float-toast {
+    position: absolute;
+    top: 38%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 1.9rem;
+    font-weight: 900;
+    color: #00f5d4;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.9);
+    pointer-events: none;
+    z-index: 40;
+    text-align: center;
+    white-space: nowrap;
+    animation: floatUp 0.95s ease-out forwards;
+  }
+  @keyframes floatUp {
+    0% { opacity: 0; transform: translate(-50%, -10%) scale(0.6); }
+    25% { opacity: 1; transform: translate(-50%, -50%) scale(1.22); }
+    75% { opacity: 1; transform: translate(-50%, -85%) scale(1.05); }
+    100% { opacity: 0; transform: translate(-50%, -120%) scale(0.95); }
+  }
+
+  /* ================= 頒獎台與全螢幕彩紙 ================= */
+  #result-screen {
+    padding: 20px;
+    background: radial-gradient(circle at top, #2b2d42 0%, #111322 100%);
+    overflow-y: auto;
+    align-items: center;
+    position: relative;
+  }
+  #confetti-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 60;
+  }
+
+  .podium-container {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 20px;
+    height: 220px;
+    margin: 16px 0;
+    width: 100%;
+    max-width: 600px;
+    z-index: 10;
+  }
+  .podium-pillar {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .podium-info {
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  .podium-info .crown { font-size: 2.2rem; }
+  .podium-info .name { font-size: 1.25rem; font-weight: bold; }
+  .podium-info .pts { font-size: 1.5rem; font-weight: 900; color: var(--gold); }
+  .podium-info .stat { font-size: 0.85rem; color: #a8dadc; }
+
+  .pillar-block {
+    width: 100%;
+    border-radius: 12px 12px 0 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 2.4rem;
+    font-weight: 900;
+    color: rgba(255,255,255,0.85);
+  }
+  .pillar-1 { height: 135px; background: linear-gradient(180deg, #ffb703, #fb8500); }
+  .pillar-2 { height: 90px; background: linear-gradient(180deg, #8d99ae, #5c677d); }
+
+  .wrong-review-box {
+    width: 100%;
+    max-width: 800px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 18px;
+    z-index: 10;
+  }
+  .wrong-review-box h3 {
+    margin: 0 0 10px;
+    color: #ffccd1;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+    padding-bottom: 6px;
+  }
+  .wrong-item {
+    background: rgba(0,0,0,0.35);
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .wrong-team-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 0.8rem;
+    margin-right: 6px;
+  }
+
+  /* 排行榜彈窗 */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.82);
+    z-index: 100;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  .modal-backdrop.active { display: flex; }
+  .modal-box {
+    background: #1e2238;
+    border: 2px solid var(--gold);
+    border-radius: 18px;
+    padding: 22px;
+    width: 100%;
+    max-width: 650px;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+  table.rank-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+  }
+  table.rank-table th, table.rank-table td {
+    padding: 9px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+  }
+  table.rank-table th { color: var(--gold); }
+
+  .pwd-confirm-bar {
+    display: none;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .pwd-confirm-bar.active { display: flex; }
+  .pwd-input {
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    width: 130px;
+    font-size: 0.95rem;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== 1. 首頁設定畫面 ==================== -->
+<div id="home-screen" class="screen active">
+  <div class="title-banner">
+    <h1>⚡ 南一版六上數學｜速率大對決 ⚡</h1>
+    <p>動態亂數題庫・賽道粒子衝刺・8-bit 電競音樂・4人接力模式</p>
+  </div>
+
+  <div class="setup-container">
+    <div class="team-inputs">
+      <div class="team-box red">
+        <label>🔴 紅隊名稱</label>
+        <input type="text" id="red-name-input" value="紅隊閃電俠" maxlength="10">
+      </div>
+      <div class="team-box blue">
+        <label>🔵 藍隊名稱</label>
+        <input type="text" id="blue-name-input" value="藍隊超音速" maxlength="10">
+      </div>
+    </div>
+
+    <div class="options-row">
+      <!-- 螢幕視角切換 -->
+      <div class="toggle-group">
+        <button class="mode-btn selected" id="mode-side" onclick="setScreenMode('side')">
+          🖥️ 大屏並排模式
+        </button>
+        <button class="mode-btn" id="mode-tabletop" onclick="setScreenMode('tabletop')">
+          📱 平板對坐 (180°)
+        </button>
+      </div>
+      <!-- 賽制模式切換（雙人單挑 vs 4人接力） -->
+      <div class="toggle-group">
+        <button class="mode-btn selected" id="play-solo" onclick="setPlayMode('solo')">
+          ⚔️ 雙人一挑一
+        </button>
+        <button class="mode-btn" id="play-relay" onclick="setPlayMode('relay')">
+          🏃 4人接力賽 (每2題換棒)
+        </button>
+      </div>
+    </div>
+
+    <div class="stage-grid">
+      <div class="stage-card selected" id="stage-1" onclick="selectStage(1)">
+        <h3>關卡 1【公式卡牌戰】</h3>
+        <p>高鐵、操場、登山情境，點擊「名詞與 × ÷ 符號卡牌」拼出完整速率公式！</p>
+      </div>
+      <div class="stage-card" id="stage-2" onclick="selectStage(2)">
+        <h3>關卡 2【單位換算王】</h3>
+        <p>動態亂數生成時速、分速、秒速互轉題型，每次遊玩數字全新不重複！</p>
+      </div>
+      <div class="stage-card" id="stage-3" onclick="selectStage(3)">
+        <h3>關卡 3【南一綜合計算】</h3>
+        <p>亂數生成平均速率、順流/逆流與小數速率題，支援小數點「.」與分數「/」作答！</p>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <button class="btn-start" onclick="startGame()">🔥 開始 PK 對決！</button>
+      <button class="btn-rank" onclick="openLeaderboard()">🏆 班級英雄榜</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 2. 遊戲對戰畫面 ==================== -->
+<div id="game-screen" class="screen">
+  <div class="top-hud">
+    <div class="hud-group">
+      <button class="hud-btn" onclick="quitToHome()">🏠 回首頁</button>
+    </div>
+    <div class="timer-box" id="timer-display">90</div>
+    <div class="hud-group">
+      <button class="hud-btn" id="bgm-btn" onclick="toggleBGM()">🎵 音樂開</button>
+      <button class="hud-btn" id="sfx-btn" onclick="toggleSFX()">🔊 音效開</button>
+    </div>
+  </div>
+
+  <!-- 頂部動態捲動賽道 Canvas -->
+  <div class="racetrack-wrapper">
+    <canvas id="race-canvas"></canvas>
+  </div>
+
+  <div class="frenzy-banner">🔥 最後 20 秒狂熱模式！音樂加速・所有答對分數 ×2 倍！ 🔥</div>
+
+  <div class="arena" id="arena-container">
+    <!-- 紅隊操作區 -->
+    <div class="player-zone red" id="zone-red">
+      <div class="player-header">
+        <div class="p-name-area">
+          <span id="red-title">🔴 紅隊</span>
+          <span class="relay-badge" id="red-relay" style="display:none;">第1棒</span>
+          <span class="q-progress" id="red-progress">第 1 / 8 題</span>
+        </div>
+        <div class="p-score-area">
+          <span class="combo-badge" id="red-combo">🔥 2連擊 ×1.5</span>
+          <span class="score-num" id="red-score">0</span>
+        </div>
+      </div>
+
+      <div class="question-card">
+        <span class="q-tag" id="red-q-tag">題目 1</span>
+        <div class="q-text" id="red-q-text">準備中...</div>
+      </div>
+
+      <div class="interaction-area" id="red-interact"></div>
+      <div class="overlay-mask" id="red-mask"></div>
+    </div>
+
+    <!-- 藍隊操作區 -->
+    <div class="player-zone blue" id="zone-blue">
+      <div class="player-header">
+        <div class="p-name-area">
+          <span id="blue-title">🔵 藍隊</span>
+          <span class="relay-badge" id="blue-relay" style="display:none;">第1棒</span>
+          <span class="q-progress" id="blue-progress">第 1 / 8 題</span>
+        </div>
+        <div class="p-score-area">
+          <span class="combo-badge" id="blue-combo">🔥 2連擊 ×1.5</span>
+          <span class="score-num" id="blue-score">0</span>
+        </div>
+      </div>
+
+      <div class="question-card">
+        <span class="q-tag" id="blue-q-tag">題目 1</span>
+        <div class="q-text" id="blue-q-text">準備中...</div>
+      </div>
+
+      <div class="interaction-area" id="blue-interact"></div>
+      <div class="overlay-mask" id="blue-mask"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 3. 頒獎台與錯題解析畫面 ==================== -->
+<div id="result-screen" class="screen">
+  <canvas id="confetti-canvas"></canvas>
+  <h1 style="color: var(--gold); margin: 0; font-size: 2rem; z-index:10;">🏆 比賽結束・榮耀頒獎台 🏆</h1>
+
+  <div class="podium-container" id="podium-area"></div>
+
+  <div class="wrong-review-box">
+    <h3>📝 本場錯題觀念解析（老師講解時間）</h3>
+    <div id="wrong-list"></div>
+  </div>
+
+  <div class="action-bar" style="width: 100%; max-width: 600px; z-index:10;">
+    <button class="btn-start" onclick="startGame()">🔄 再戰一局（全新亂數題）</button>
+    <button class="btn-rank" onclick="openLeaderboard()">🏆 查看英雄榜</button>
+    <button class="btn-rank" onclick="quitToHome()">🏠 更換關卡/隊伍</button>
+  </div>
+</div>
+
+<!-- ==================== 4. 班級英雄榜彈窗 ==================== -->
+<div class="modal-backdrop" id="rank-modal">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h2 style="color:var(--gold); margin:0;">🏆 班級速率英雄榜 (Top 10)</h2>
+      <button class="hud-btn" onclick="closeLeaderboard()">✖ 關閉</button>
+    </div>
+    <table class="rank-table">
+      <thead>
+        <tr>
+          <th>名次</th>
+          <th>選手姓名</th>
+          <th>挑戰關卡</th>
+          <th>最高得分</th>
+        </tr>
+      </thead>
+      <tbody id="rank-tbody"></tbody>
+    </table>
+    <div style="text-align: right; margin-top: 10px;">
+      <button class="hud-btn" style="background:#9e1924;" onclick="togglePwdPrompt()">🗑️ 清除排行榜</button>
+      <div class="pwd-confirm-bar" id="pwd-bar">
+        <span id="pwd-msg" style="font-size:0.9rem; color:#ffd166;">輸入管理密碼(1234)：</span>
+        <input type="password" id="pwd-input" class="pwd-input" placeholder="密碼 1234">
+        <button class="hud-btn" style="background:#2ec4b6; color:#000; font-weight:bold;" onclick="confirmClearLeaderboard()">確認清除</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ==================== 1. Web Audio API 8-bit 電競風 BGM 與音效引擎 ==================== */
+const AudioEngine = {
+  ctx: null,
+  sfxMuted: false,
+  bgmMuted: false,
+  bgmPlaying: false,
+  bgmTimer: null,
+  step: 0,
+  tempo: 145, // 預設 BPM，最後20秒狂熱模式會加速至 195 BPM
+
+  init() {
+    if (!this.ctx) {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  },
+
+  playTone(freq, type, duration, delay = 0, vol = 0.18) {
+    if (this.sfxMuted || !freq) return;
+    this.init();
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+    gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(this.ctx.currentTime + delay);
+    osc.stop(this.ctx.currentTime + delay + duration);
+  },
+
+  // 8-bit 熱血電競循環旋律 (16步音序器)
+  startBGM() {
+    this.init();
+    this.stopBGM();
+    this.bgmPlaying = true;
+    this.step = 0;
+
+    // 主旋律與低音 Bass 音階 (Hz)
+    const leadNotes = [
+      523.25, 0, 659.25, 783.99, 1046.50, 0, 783.99, 659.25,
+      587.33, 0, 698.46, 880.00, 987.77, 880.00, 783.99, 659.25
+    ];
+    const bassNotes = [
+      130.81, 130.81, 196.00, 196.00, 164.81, 164.81, 196.00, 196.00,
+      146.83, 146.83, 174.61, 174.61, 196.00, 196.00, 246.94, 196.00
+    ];
+
+    const scheduleStep = () => {
+      if (!this.bgmPlaying) return;
+      if (!this.bgmMuted && this.ctx) {
+        const now = this.ctx.currentTime;
+        const stepDur = (60 / this.tempo) / 2; // 八分音符時長
+        const idx = this.step % 16;
+
+        // Lead 方波電競主旋律
+        const leadFreq = leadNotes[idx];
+        if (leadFreq > 0) {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(leadFreq, now);
+          gain.gain.setValueAtTime(0.055, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + stepDur * 0.85);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + stepDur * 0.9);
+        }
+
+        // Bass 三角波重低音節奏
+        const bassFreq = bassNotes[idx];
+        if (bassFreq > 0) {
+          const bOsc = this.ctx.createOscillator();
+          const bGain = this.ctx.createGain();
+          bOsc.type = 'triangle';
+          bOsc.frequency.setValueAtTime(bassFreq, now);
+          bGain.gain.setValueAtTime(0.09, now);
+          bGain.gain.exponentialRampToValueAtTime(0.001, now + stepDur * 0.9);
+          bOsc.connect(bGain);
+          bGain.connect(this.ctx.destination);
+          bOsc.start(now);
+          bOsc.stop(now + stepDur * 0.95);
+        }
+      }
+      this.step++;
+      const intervalMs = ((60 / this.tempo) / 2) * 1000;
+      this.bgmTimer = setTimeout(scheduleStep, intervalMs);
+    };
+
+    scheduleStep();
+  },
+
+  stopBGM() {
+    this.bgmPlaying = false;
+    clearTimeout(this.bgmTimer);
+  },
+
+  correct() {
+    this.playTone(523.25, 'triangle', 0.11, 0, 0.25);
+    this.playTone(659.25, 'triangle', 0.11, 0.07, 0.25);
+    this.playTone(783.99, 'triangle', 0.22, 0.14, 0.3);
+  },
+  wrong() {
+    this.playTone(170, 'sawtooth', 0.2, 0, 0.25);
+    this.playTone(130, 'sawtooth', 0.28, 0.14, 0.25);
+  },
+  chest() {
+    [523, 659, 784, 1046].forEach((n, i) => this.playTone(n, 'sine', 0.14, i * 0.06, 0.25));
+  },
+  relayBell() {
+    this.playTone(880, 'sine', 0.15, 0, 0.25);
+    this.playTone(1174.66, 'sine', 0.3, 0.12, 0.28);
+  },
+  tick(urgent = false) {
+    this.playTone(urgent ? 920 : 440, 'sine', 0.05, 0, urgent ? 0.16 : 0.06);
+  },
+  fanfare() {
+    const seq = [523, 523, 523, 659, 784, 659, 784, 1046];
+    const times = [0, 0.14, 0.28, 0.42, 0.62, 0.82, 0.96, 1.15];
+    seq.forEach((n, i) => this.playTone(n, 'triangle', 0.24, times[i], 0.3));
+  }
+};
+
+function toggleBGM() {
+  AudioEngine.bgmMuted = !AudioEngine.bgmMuted;
+  const btn = document.getElementById('bgm-btn');
+  btn.textContent = AudioEngine.bgmMuted ? '🎵 音樂關' : '🎵 音樂開';
+  btn.classList.toggle('off', AudioEngine.bgmMuted);
+}
+
+function toggleSFX() {
+  AudioEngine.sfxMuted = !AudioEngine.sfxMuted;
+  const btn = document.getElementById('sfx-btn');
+  btn.textContent = AudioEngine.sfxMuted ? '🔇 音效關' : '🔊 音效開';
+  btn.classList.toggle('off', AudioEngine.sfxMuted);
+}
+
+/* ==================== 2. 動態亂數出題引擎（防背題庫 + 視覺線段圖） ==================== */
+function randInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function generateDynamicQuestions(stage) {
+  // 關卡 1：南一版生活情境公式卡牌戰（含 SVG 視覺線段圖鷹架）
+  if (stage === 1) {
+    const scenarios = [
+      {
+        q: "台灣高鐵從台北到左營距離約 345 公里，行駛花了 1.5 小時，求「平均時速」該用哪個公式？",
+        ans: ["距離", "÷", "時間", "=", "速率"],
+        tip: "求速率時，要把總距離平分給時間：「距離 ÷ 時間 ＝ 速率」。",
+        svgType: "div_rate"
+      },
+      {
+        q: "小宇在學校 200 公尺操場跑了 1 圈，秒錶顯示花了 40 秒，求小宇「秒速」的公式結構？",
+        ans: ["距離", "÷", "時間", "=", "速率"],
+        tip: "每秒跑幾公尺就是秒速：「距離 ÷ 時間 ＝ 速率」。",
+        svgType: "div_rate"
+      },
+      {
+        q: "爸爸開車走國道一號，以時速 90 公里穩定開了 2.5 小時，求總共開了多少「距離」？",
+        ans: ["速率", "×", "時間", "=", "距離"],
+        tip: "每小時走 90 公里，走了 2.5 個小時，用乘法：「速率 × 時間 ＝ 距離」。",
+        svgType: "mul_dist"
+      },
+      {
+        q: "全班去陽明山健行，山路全長 3600 公尺，以分速 60 公尺前進，求需要花多少「時間」？",
+        ans: ["距離", "÷", "速率", "=", "時間"],
+        tip: "看總距離裡面包含幾個每分鐘走的距離：「距離 ÷ 速率 ＝ 時間」。",
+        svgType: "div_time"
+      },
+      {
+        q: "颱風中心以時速 18 公里向西北移動，經過 4 小時後移動的「總距離」公式怎麼排？",
+        ans: ["速率", "×", "時間", "=", "距離"],
+        tip: "已知速率與時間，求總路程要用「速率 × 時間 ＝ 距離」。",
+        svgType: "mul_dist"
+      },
+      {
+        q: "聲音在空氣中傳播秒速約 340 公尺，看到閃電後 3 秒聽到雷聲，求閃電發生的「距離」？",
+        ans: ["速率", "×", "時間", "=", "距離"],
+        tip: "每秒傳播 340 公尺，3 秒共傳播：「速率 × 時間 ＝ 距離」。",
+        svgType: "mul_dist"
+      },
+      {
+        q: "太魯閣號列車全程行駛 240 公里，列車平均時速為 120 公里，求行駛「時間」的公式？",
+        ans: ["距離", "÷", "速率", "=", "時間"],
+        tip: "總距離除以每小時速率就能得到時間：「距離 ÷ 速率 ＝ 時間」。",
+        svgType: "div_time"
+      },
+      {
+        q: "小晴參加 100 公尺短跑決賽，跑出 16 秒的成績，計算小晴「秒速」的正確公式是？",
+        ans: ["距離", "÷", "時間", "=", "速率"],
+        tip: "100 公尺是距離，16 秒是時間，求秒速用「距離 ÷ 時間 ＝ 速率」。",
+        svgType: "div_rate"
+      },
+      {
+        q: "自行車選手在環花東賽道騎了 150 公里，共花費 5 小時，求選手「平均時速」的公式？",
+        ans: ["距離", "÷", "時間", "=", "速率"],
+        tip: "平均時速就是「總距離 ÷ 總時間 ＝ 速率」。",
+        svgType: "div_rate"
+      },
+      {
+        q: "捷運列車以分速 600 公尺行駛，從動物園站到下一站花了 2 分鐘，求兩站「距離」？",
+        ans: ["速率", "×", "時間", "=", "距離"],
+        tip: "每分鐘走 600 公尺，2 分鐘共走：「速率 × 時間 ＝ 距離」。",
+        svgType: "mul_dist"
+      }
+    ];
+    return shuffleArray(scenarios).slice(0, 8);
+  }
+
+  // 關卡 2：參數化亂數產生器（單位換算王：保證整數或漂亮一位小數）
+  if (stage === 2) {
+    const qs = [];
+    for (let i = 0; i < 8; i++) {
+      const type = i % 4;
+      if (type === 0) {
+        // 時速 -> 秒速 (時速 = 18 * k 公里，秒速 = 5 * k 公尺)
+        const k = randInt(2, 16); // 時速 36 ~ 288 公里
+        const kmh = 18 * k;
+        const ms = 5 * k;
+        const wrongs = [`秒速 ${ms + 5} 公尺`, `秒速 ${Math.round(kmh / 6)} 公尺`, `秒速 ${ms * 10} 公尺`];
+        const opts = shuffleArray([`秒速 ${ms} 公尺`, ...wrongs]);
+        qs.push({
+          q: `交通工具行駛「時速 ${kmh} 公里」，換算成「秒速」是多少公尺？`,
+          options: opts,
+          correct: opts.indexOf(`秒速 ${ms} 公尺`),
+          tip: `${kmh} 公里＝${kmh * 1000} 公尺，1 小時＝3600 秒，${kmh * 1000} ÷ 3600 ＝ 秒速 ${ms} 公尺！`
+        });
+      } else if (type === 1) {
+        // 秒速 -> 時速 (秒速 = 5 * k 公尺，時速 = 18 * k 公里)
+        const k = randInt(2, 12); // 秒速 10 ~ 60 公尺
+        const ms = 5 * k;
+        const kmh = 18 * k;
+        const wrongs = [`時速 ${ms * 6} 公里`, `時速 ${kmh + 18} 公里`, `時速 ${(ms * 3.6 / 10).toFixed(1)} 公里`];
+        const opts = shuffleArray([`時速 ${kmh} 公里`, ...wrongs]);
+        qs.push({
+          q: `動物衝刺的「秒速 ${ms} 公尺」，換算成「時速」是多少公里？`,
+          options: opts,
+          correct: opts.indexOf(`時速 ${kmh} 公里`),
+          tip: `每秒 ${ms} 公尺 × 3600 秒 ＝ ${ms * 3600} 公尺 ＝ 時速 ${kmh} 公里！`
+        });
+      } else if (type === 2) {
+        // 時速 -> 分速 (時速 = 6 * k 公里，分速 = 100 * k 公尺)
+        const k = randInt(3, 15); // 時速 18 ~ 90 公里
+        const kmh = 6 * k;
+        const mmin = 100 * k;
+        const wrongs = [`分速 ${mmin / 10} 公尺`, `分速 ${kmh * 10} 公尺`, `分速 ${mmin + 100} 公尺`];
+        const opts = shuffleArray([`分速 ${mmin} 公尺`, ...wrongs]);
+        qs.push({
+          q: `車輛以「時速 ${kmh} 公里」前進，換算成「分速」是多少公尺？`,
+          options: opts,
+          correct: opts.indexOf(`分速 ${mmin} 公尺`),
+          tip: `${kmh} 公里＝${kmh * 1000} 公尺，除以 60 分鐘 ＝ 分速 ${mmin} 公尺！`
+        });
+      } else {
+        // 分速 -> 時速 (分速 = 50 * k 公尺，時速 = 3 * k 公里)
+        const k = randInt(2, 16); // 分速 100 ~ 800 公尺
+        const mmin = 50 * k;
+        const kmh = 3 * k;
+        const wrongs = [`時速 ${kmh * 10} 公里`, `時速 ${(kmh / 10).toFixed(1)} 公里`, `時速 ${kmh + 3} 公里`];
+        const opts = shuffleArray([`時速 ${kmh} 公里`, ...wrongs]);
+        qs.push({
+          q: `選手健行或騎車「分速 ${mmin} 公尺」，換算成「時速」是多少公里？`,
+          options: opts,
+          correct: opts.indexOf(`時速 ${kmh} 公里`),
+          tip: `${mmin} 公尺 × 60 分鐘 ＝ ${mmin * 60} 公尺 ＝ 時速 ${kmh} 公里！`
+        });
+      }
+    }
+    return shuffleArray(qs);
+  }
+
+  // 關卡 3：南一綜合計算（動態亂數：平均速率、順流/逆流、小數速率計算）
+  if (stage === 3) {
+    const qs = [];
+    // 1. 平均速率（上山下山型，保證整數）
+    const pairs = [
+      { d: 6, t1: 3, t2: 1, avg: 3 },
+      { d: 12, t1: 4, t2: 2, avg: 4 },
+      { d: 15, t1: 3, t2: 2, avg: 6 },
+      { d: 20, t1: 5, t2: 3, avg: 5 },
+      { d: 24, t1: 4, t2: 2, avg: 8 }
+    ];
+    const p1 = pairs[randInt(0, pairs.length - 1)];
+    qs.push({
+      q: `【平均速率】上山距離 ${p1.d} 公里花了 ${p1.t1} 小時，沿原路下山 ${p1.d} 公里花了 ${p1.t2} 小時，往返一趟的「平均時速」是多少？`,
+      ans: p1.avg,
+      unit: "公里/時",
+      tip: `平均速率 ＝ 總距離 ÷ 總時間 ＝ (${p1.d}+${p1.d}) ÷ (${p1.t1}+${p1.t2}) ＝ ${p1.d * 2} ÷ ${p1.t1 + p1.t2} ＝ ${p1.avg} 公里/時！`,
+      svgInfo: { total: `${p1.d * 2} 公里`, parts: p1.t1 + p1.t2, unitLabel: `共 ${p1.t1 + p1.t2} 小時` }
+    });
+
+    // 2. 順流速率
+    const boat1 = randInt(14, 28);
+    const water1 = randInt(2, 7);
+    qs.push({
+      q: `【順流速率】船在靜水中的時速是 ${boat1} 公里，水流時速是 ${water1} 公里，這艘船「順流而下」的時速是多少？`,
+      ans: boat1 + water1,
+      unit: "公里/時",
+      tip: `順流有水流幫忙推，順流速率 ＝ 船速 ＋ 水速 ＝ ${boat1} ＋ ${water1} ＝ ${boat1 + water1} 公里/時！`,
+      svgInfo: null
+    });
+
+    // 3. 逆流速率
+    const boat2 = randInt(18, 32);
+    const water2 = randInt(3, 8);
+    qs.push({
+      q: `【逆流速率】遊艇在靜水中的時速是 ${boat2} 公里，河水流速是時速 ${water2} 公里，遊艇「逆流而上」的時速是多少？`,
+      ans: boat2 - water2,
+      unit: "公里/時",
+      tip: `逆流會被水流阻擋，逆流速率 ＝ 船速 － 水速 ＝ ${boat2} － ${water2} ＝ ${boat2 - water2} 公里/時！`,
+      svgInfo: null
+    });
+
+    // 4. 小數時間求距離（南一版習作高頻小數題）
+    const speedDec = randInt(4, 9) * 10; // 40 ~ 90
+    const timeDec = [1.5, 2.5, 3.5][randInt(0, 2)];
+    const distDec = speedDec * timeDec;
+    qs.push({
+      q: `【小數應用】汽車以時速 ${speedDec} 公里行駛了 ${timeDec} 小時，總共行駛了多少公里？`,
+      ans: distDec,
+      unit: "公里",
+      tip: `距離 ＝ 速率 × 時間 ＝ ${speedDec} × ${timeDec} ＝ ${distDec} 公里！`,
+      svgInfo: { total: `? 公里`, parts: 3, unitLabel: `時速 ${speedDec} × ${timeDec} 小時` }
+    });
+
+    // 5. 小數速率計算（距離 ÷ 時間 = 一位小數）
+    const timeInt = [2, 4, 5][randInt(0, 2)];
+    const rateDec = (randInt(12, 48) * 0.5); // 如 6.5, 12.5
+    const distForDec = +(rateDec * timeInt).toFixed(1);
+    qs.push({
+      q: `【小數速率】健行隊伍 ${timeInt} 小時走了 ${distForDec} 公里，平均時速是多少公里？（可輸入小數點）`,
+      ans: rateDec,
+      unit: "公里/時",
+      tip: `速率 ＝ 距離 ÷ 時間 ＝ ${distForDec} ÷ ${timeInt} ＝ ${rateDec} 公里/時！`,
+      svgInfo: { total: `${distForDec} 公里`, parts: timeInt, unitLabel: `平分給 ${timeInt} 小時` }
+    });
+
+    // 6. 順流航行總距離
+    const b3 = randInt(12, 22);
+    const w3 = randInt(2, 5);
+    const t3 = randInt(2, 4);
+    qs.push({
+      q: `【順流距離】靜水船速為時速 ${b3} 公里，水流時速為 ${w3} 公里，順流航行 ${t3} 小時共前進多少公里？`,
+      ans: (b3 + w3) * t3,
+      unit: "公里",
+      tip: `先算順流時速：${b3} ＋ ${w3} ＝ ${b3 + w3} 公里/時，再乘以 ${t3} 小時 ＝ ${(b3 + w3) * t3} 公里！`,
+      svgInfo: null
+    });
+
+    // 7. 逆流所需時間
+    const revSpeed = randInt(12, 20);
+    const w4 = randInt(2, 5);
+    const b4 = revSpeed + w4;
+    const t4 = randInt(3, 6);
+    const d4 = revSpeed * t4;
+    qs.push({
+      q: `【逆流時間】碼頭相距 ${d4} 公里，船在靜水時速 ${b4} 公里，水流時速 ${w4} 公里，船「逆流」開完全程要幾小時？`,
+      ans: t4,
+      unit: "小時",
+      tip: `逆流時速 ＝ ${b4} － ${w4} ＝ ${revSpeed} 公里/時，時間 ＝ ${d4} ÷ ${revSpeed} ＝ ${t4} 小時！`,
+      svgInfo: { total: `${d4} 公里`, parts: t4, unitLabel: `每小時走 ${revSpeed} 公里` }
+    });
+
+    // 8. 相向而行相遇距離
+    const vA = randInt(6, 9) * 10;
+    const vB = randInt(5, 8) * 10;
+    const meetT = randInt(4, 8);
+    qs.push({
+      q: `【相遇距離】甲分速 ${vA} 公尺、乙分速 ${vB} 公尺，兩人同時從兩地相向而行，${meetT} 分鐘後相遇，兩地相距多少公尺？`,
+      ans: (vA + vB) * meetT,
+      unit: "公尺",
+      tip: `兩人每分鐘共靠近 ${vA} ＋ ${vB} ＝ ${vA + vB} 公尺，${meetT} 分鐘共走 ${(vA + vB) * meetT} 公尺！`,
+      svgInfo: null
+    });
+
+    return shuffleArray(qs);
+  }
+}
+
+/* 產生 SVG 視覺速率線段圖鷹架 */
+function buildSegmentSVG(qObj) {
+  let totalText = "總距離";
+  let parts = 4;
+  let subText = "平分成幾等份（時間）";
+
+  if (qObj.svgType === "div_rate") {
+    totalText = "已知總距離";
+    parts = 4;
+    subText = "距離 ÷ 時間 ＝ 每份速率";
+  } else if (qObj.svgType === "div_time") {
+    totalText = "已知總距離";
+    parts = 4;
+    subText = "距離 ÷ 速率 ＝ 共幾份時間";
+  } else if (qObj.svgType === "mul_dist") {
+    totalText = "求總距離（每份速率 × 時間）";
+    parts = 3;
+    subText = "每份速率連加幾次";
+  } else if (qObj.svgInfo) {
+    totalText = qObj.svgInfo.total;
+    parts = Math.min(6, Math.max(2, qObj.svgInfo.parts));
+    subText = qObj.svgInfo.unitLabel;
+  } else {
+    return "";
+  }
+
+  const segW = 260 / parts;
+  let rects = "";
+  for (let i = 0; i < parts; i++) {
+    const fill = i % 2 === 0 ? "#4cc9f0" : "#4895ef";
+    rects += `<rect x="${20 + i * segW}" y="26" width="${segW}" height="20" fill="${fill}" stroke="#1d3557" stroke-width="1.5"/>`;
+  }
+
+  return `
+    <div class="svg-scaffold">
+      <svg viewBox="0 0 300 68" width="100%" height="62">
+        <text x="150" y="16" font-size="12" font-weight="bold" fill="#1d3557" text-anchor="middle">📏 ${totalText}</text>
+        ${rects}
+        <text x="150" y="61" font-size="11" font-weight="bold" fill="#e63946" text-anchor="middle">${subText}</text>
+      </svg>
+    </div>
+  `;
+}
+
+/* ==================== 3. 動態捲動賽道與 Canvas 粒子引擎 ==================== */
+const RaceTrack = {
+  canvas: null,
+  ctx: null,
+  animId: null,
+  roadOffset: 0,
+  baseSpeed: 3.5,
+  redBoostTimer: 0,
+  blueBoostTimer: 0,
+  redX: 60,
+  blueX: 60,
+  particles: [],
+  clouds: [
+    { x: 80, y: 14, w: 46 },
+    { x: 260, y: 20, w: 60 },
+    { x: 480, y: 12, w: 50 },
+    { x: 720, y: 18, w: 65 }
+  ],
+
+  init() {
+    this.canvas = document.getElementById('race-canvas');
+    this.ctx = this.canvas.getContext('2d');
+    this.resize();
+    window.addEventListener('resize', () => this.resize());
+    this.redX = 60;
+    this.blueX = 60;
+    this.particles = [];
+    this.redBoostTimer = 0;
+    this.blueBoostTimer = 0;
+    cancelAnimationFrame(this.animId);
+    this.loop();
+  },
+
+  resize() {
+    if (!this.canvas) return;
+    this.canvas.width = this.canvas.parentElement.clientWidth;
+    this.canvas.height = this.canvas.parentElement.clientHeight;
+  },
+
+  triggerBoost(team) {
+    if (team === 'red') {
+      this.redBoostTimer = 55; // 約 0.9 秒加速與噴火
+    } else {
+      this.blueBoostTimer = 55;
+    }
+  },
+
+  spawnFlame(x, y, isRed) {
+    for (let i = 0; i < 4; i++) {
+      this.particles.push({
+        x: x - 16,
+        y: y + (Math.random() - 0.5) * 10,
+        vx: -3 - Math.random() * 4,
+        vy: (Math.random() - 0.5) * 1.8,
+        life: 1.0,
+        size: 4 + Math.random() * 5,
+        color: Math.random() > 0.4 ? '#ffbe0b' : (isRed ? '#ff006e' : '#00f5d4')
+      });
+    }
+  },
+
+  loop() {
+    const ctx = this.ctx;
+    const w = this.canvas.width;
+    const h = this.canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    // 1. 藍天與遠景雲朵背景
+    ctx.fillStyle = '#1b263b';
+    ctx.fillRect(0, 0, w, 24);
+
+    // 賽道捲動速度（任一隊衝刺時加快 3 倍）
+    const isBoosting = this.redBoostTimer > 0 || this.blueBoostTimer > 0;
+    const currentSpeed = isBoosting ? this.baseSpeed * 3 : this.baseSpeed;
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+    this.clouds.forEach(c => {
+      c.x -= currentSpeed * 0.25;
+      if (c.x + c.w < 0) c.x = w + 30;
+      ctx.beginPath();
+      ctx.roundRect(c.x, c.y - 6, c.w, 12, 6);
+      ctx.fill();
+    });
+
+    // 2. 柏油賽道與不斷往左流動的跑道白線
+    ctx.fillStyle = '#2b2d42';
+    ctx.fillRect(0, 24, w, h - 24);
+
+    this.roadOffset = (this.roadOffset + currentSpeed) % 50;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([26, 24]);
+    ctx.lineDashOffset = this.roadOffset;
+    ctx.beginPath();
+    ctx.moveTo(0, 50);
+    ctx.lineTo(w, 50);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 終點黑白格旗線
+    const finishX = w - 45;
+    ctx.fillStyle = 'rgba(255, 183, 3, 0.4)';
+    ctx.fillRect(finishX, 24, 8, h - 24);
+
+    // 3. 計算兩隊賽車目標 X 座標（依據答題進度 0~8 題）
+    const maxTrack = Math.max(120, finishX - 60);
+    const redTarget = 50 + (gameState.players.red.qIndex / 8) * maxTrack;
+    const blueTarget = 50 + (gameState.players.blue.qIndex / 8) * maxTrack;
+
+    this.redX += (redTarget - this.redX) * 0.1;
+    this.blueX += (blueTarget - this.blueX) * 0.1;
+
+    if (this.redBoostTimer > 0) {
+      this.redBoostTimer--;
+      this.spawnFlame(this.redX, 37, true);
+    }
+    if (this.blueBoostTimer > 0) {
+      this.blueBoostTimer--;
+      this.spawnFlame(this.blueX, 63, false);
+    }
+
+    // 4. 更新與繪製粒子火焰
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const pt = this.particles[i];
+      pt.x += pt.vx;
+      pt.y += pt.vy;
+      pt.life -= 0.045;
+      if (pt.life <= 0) {
+        this.particles.splice(i, 1);
+        continue;
+      }
+      ctx.globalAlpha = pt.life;
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.size * pt.life, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // 5. 繪製紅隊賽車與藍隊賽車
+    this.drawCar(ctx, this.redX, 37, '#e63946', '#ffccd1');
+    this.drawCar(ctx, this.blueX, 63, '#2a6f97', '#90e0ef');
+
+    this.animId = requestAnimationFrame(() => this.loop());
+  },
+
+  drawCar(ctx, x, y, mainColor, accentColor) {
+    ctx.save();
+    ctx.translate(x, y);
+    // 車身
+    ctx.fillStyle = mainColor;
+    ctx.beginPath();
+    ctx.roundRect(-18, -8, 36, 16, 6);
+    ctx.fill();
+    // 車頂駕駛艙
+    ctx.fillStyle = accentColor;
+    ctx.beginPath();
+    ctx.roundRect(-6, -6, 14, 12, 4);
+    ctx.fill();
+    // 輪胎
+    ctx.fillStyle = '#111';
+    ctx.fillRect(-13, -10, 8, 3);
+    ctx.fillRect(6, -10, 8, 3);
+    ctx.fillRect(-13, 7, 8, 3);
+    ctx.fillRect(6, 7, 8, 3);
+    ctx.restore();
+  },
+
+  stop() {
+    cancelAnimationFrame(this.animId);
+  }
+};
+
+/* ==================== 4. 全螢幕彩色紙花（Confetti）動畫 ==================== */
+const ConfettiFX = {
+  animId: null,
+  start() {
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const colors = ['#ffb703', '#e63946', '#00f5d4', '#4cc9f0', '#ff006e', '#8338ec'];
+    const pieces = Array.from({ length: 110 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      w: 8 + Math.random() * 8,
+      h: 5 + Math.random() * 6,
+      vy: 2 + Math.random() * 3.5,
+      vx: (Math.random() - 0.5) * 2,
+      rot: Math.random() * 360,
+      vRot: (Math.random() - 0.5) * 8,
+      color: colors[Math.floor(Math.random() * colors.length)]
+    }));
+
+    const render = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(p => {
+        p.y += p.vy;
+        p.x += p.vx;
+        p.rot += p.vRot;
+        if (p.y > canvas.height) {
+          p.y = -15;
+          p.x = Math.random() * canvas.width;
+        }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      this.animId = requestAnimationFrame(render);
+    };
+    cancelAnimationFrame(this.animId);
+    render();
+  },
+  stop() {
+    cancelAnimationFrame(this.animId);
+  }
+};
+
+/* ==================== 5. 遊戲狀態與接力賽控制 ==================== */
+let gameState = {
+  screenMode: 'side', // 'side' | 'tabletop'
+  playMode: 'solo',   // 'solo' | 'relay' (4人接力，每2題換棒)
+  stage: 1,
+  timeLeft: 90,
+  timerId: null,
+  isFrenzy: false,
+  wrongLogs: [],
+  players: {
+    red: createPlayerState('紅隊閃電俠'),
+    blue: createPlayerState('藍隊超音速')
+  }
+};
+
+function createPlayerState(name) {
+  return {
+    name: name,
+    score: 0,
+    combo: 0,
+    maxCombo: 0,
+    correctCount: 0,
+    qIndex: 0,
+    runnerNum: 1, // 4人接力棒次 (1~4)
+    questions: [],
+    qStartTime: 0,
+    frozen: false,
+    finished: false,
+    formulaNouns: [],
+    formulaOp: null,
+    numInput: ""
+  };
+}
+
+function setScreenMode(mode) {
+  gameState.screenMode = mode;
+  document.getElementById('mode-side').classList.toggle('selected', mode === 'side');
+  document.getElementById('mode-tabletop').classList.toggle('selected', mode === 'tabletop');
+}
+
+function setPlayMode(mode) {
+  gameState.playMode = mode;
+  document.getElementById('play-solo').classList.toggle('selected', mode === 'solo');
+  document.getElementById('play-relay').classList.toggle('selected', mode === 'relay');
+}
+
+function selectStage(stageNum) {
+  gameState.stage = stageNum;
+  [1, 2, 3].forEach(n => {
+    document.getElementById(`stage-${n}`).classList.toggle('selected', n === stageNum);
+  });
+}
+
+function shuffleArray(arr) {
+  const copy = JSON.parse(JSON.stringify(arr));
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function switchScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+}
+
+/* ==================== 6. 啟動遊戲 ==================== */
+function startGame() {
+  ConfettiFX.stop();
+  AudioEngine.init();
+  AudioEngine.tempo = 145;
+  AudioEngine.startBGM();
+
+  const redName = document.getElementById('red-name-input').value.trim() || '紅隊選手';
+  const blueName = document.getElementById('blue-name-input').value.trim() || '藍隊選手';
+
+  // 每次開局動態產生 8 題全新亂數題目
+  const generated8 = generateDynamicQuestions(gameState.stage);
+
+  gameState.timeLeft = 90;
+  gameState.isFrenzy = false;
+  gameState.wrongLogs = [];
+  document.body.classList.remove('frenzy-mode');
+
+  gameState.players.red = createPlayerState(redName);
+  gameState.players.blue = createPlayerState(blueName);
+  gameState.players.red.questions = JSON.parse(JSON.stringify(generated8));
+  gameState.players.blue.questions = JSON.parse(JSON.stringify(generated8));
+
+  const arena = document.getElementById('arena-container');
+  arena.classList.toggle('tabletop-mode', gameState.screenMode === 'tabletop');
+
+  document.getElementById('red-title').textContent = `🔴 ${redName}`;
+  document.getElementById('blue-title').textContent = `🔵 ${blueName}`;
+
+  const isRelay = gameState.playMode === 'relay';
+  document.getElementById('red-relay').style.display = isRelay ? 'inline-block' : 'none';
+  document.getElementById('blue-relay').style.display = isRelay ? 'inline-block' : 'none';
+
+  switchScreen('game-screen');
+  RaceTrack.init();
+
+  updateHUD('red');
+  updateHUD('blue');
+  renderQuestion('red');
+  renderQuestion('blue');
+
+  clearInterval(gameState.timerId);
+  const timerEl = document.getElementById('timer-display');
+  timerEl.textContent = 90;
+  timerEl.classList.remove('urgent');
+
+  gameState.timerId = setInterval(() => {
+    gameState.timeLeft--;
+    timerEl.textContent = gameState.timeLeft;
+
+    if (gameState.timeLeft <= 20 && gameState.timeLeft > 0) {
+      if (!gameState.isFrenzy) {
+        gameState.isFrenzy = true;
+        AudioEngine.tempo = 195; // 最後 20 秒狂熱模式：BGM 節拍加速！
+        document.body.classList.add('frenzy-mode');
+        timerEl.classList.add('urgent');
+      }
+      AudioEngine.tick(true);
+    } else if (gameState.timeLeft > 20) {
+      AudioEngine.tick(false);
+    }
+
+    if (gameState.timeLeft <= 0) {
+      endGame();
+    }
+  }, 1000);
+}
+
+function quitToHome() {
+  clearInterval(gameState.timerId);
+  AudioEngine.stopBGM();
+  RaceTrack.stop();
+  ConfettiFX.stop();
+  document.body.classList.remove('frenzy-mode');
+  switchScreen('home-screen');
+}
+
+/* ==================== 7. 渲染題目與作答介面 ==================== */
+function updateHUD(team) {
+  const p = gameState.players[team];
+  document.getElementById(`${team}-score`).textContent = p.score;
+  const qNum = Math.min(p.qIndex + 1, 8);
+  document.getElementById(`${team}-progress`).textContent = p.finished ? '已完賽' : `第 ${qNum} / 8 題`;
+
+  if (gameState.playMode === 'relay') {
+    document.getElementById(`${team}-relay`).textContent = `🏃 第 ${p.runnerNum} 棒`;
+  }
+
+  const comboEl = document.getElementById(`${team}-combo`);
+  if (p.combo >= 2) {
+    comboEl.textContent = `🔥 ${p.combo}連擊 ×1.5`;
+    comboEl.classList.add('active');
+  } else {
+    comboEl.classList.remove('active');
+  }
+}
+
+function renderQuestion(team) {
+  const p = gameState.players[team];
+  const maskEl = document.getElementById(`${team}-mask`);
+  maskEl.className = 'overlay-mask';
+  maskEl.classList.remove('active');
+
+  if (p.qIndex >= 8) {
+    p.finished = true;
+    updateHUD(team);
+    maskEl.innerHTML = `
+      <h2 style="color:var(--gold); font-size:1.9rem; margin:0;">🎉 全部 8 題衝線完成！</h2>
+      <p style="font-size:1.15rem; color:#a8dadc;">目前總分：${p.score} 分<br>等待對手完成或倒數結束...</p>
+    `;
+    maskEl.classList.add('active');
+    if (gameState.players.red.finished && gameState.players.blue.finished) {
+      setTimeout(endGame, 800);
+    }
+    return;
+  }
+
+  p.qStartTime = Date.now();
+  const qObj = p.questions[p.qIndex];
+  document.getElementById(`${team}-q-tag`).textContent = `第 ${p.qIndex + 1} 題`;
+  document.getElementById(`${team}-q-text`).textContent = qObj.q;
+
+  const container = document.getElementById(`${team}-interact`);
+  container.innerHTML = '';
+
+  // 關卡 1：公式卡牌戰（名詞卡牌 + 運算符號卡牌）
+  if (gameState.stage === 1) {
+    p.formulaNouns = [];
+    p.formulaOp = null;
+    const nounCards = shuffleArray(["距離", "時間", "速率"]);
+    const opCards = ["×", "÷"];
+
+    container.innerHTML = `
+      <div class="formula-slots">
+        <div class="f-slot" id="${team}-slot-0">名詞1</div>
+        <div class="f-slot op-slot" id="${team}-slot-op">符號</div>
+        <div class="f-slot" id="${team}-slot-1">名詞2</div>
+        <div class="f-slot eq-fixed">=</div>
+        <div class="f-slot" id="${team}-slot-2">名詞3</div>
+      </div>
+      <div class="card-pool">
+        ${nounCards.map((word, idx) => `
+          <button class="f-card-btn" id="${team}-noun-${idx}" onclick="pickNounCard('${team}', '${word}', ${idx})">${word}</button>
+        `).join('')}
+        ${opCards.map((op, idx) => `
+          <button class="f-card-btn op-card" id="${team}-op-${idx}" onclick="pickOpCard('${team}', '${op}', ${idx})">${op}</button>
+        `).join('')}
+      </div>
+      <div class="formula-controls">
+        <button class="btn-clear" onclick="clearFormula('${team}')">🔄 重排</button>
+        <button class="btn-submit-formula" onclick="submitFormula('${team}')">✅ 送出公式</button>
+      </div>
+    `;
+  }
+  // 關卡 2：單位換算四選一
+  else if (gameState.stage === 2) {
+    const indexedOpts = qObj.options.map((text, idx) => ({ text, isCorrect: idx === qObj.correct }));
+    const shuffledOpts = shuffleArray(indexedOpts);
+    container.innerHTML = `
+      <div class="choices-grid">
+        ${shuffledOpts.map(opt => `
+          <button class="choice-btn" onclick="submitChoice('${team}', ${opt.isCorrect}, '${opt.text}')">${opt.text}</button>
+        `).join('')}
+      </div>
+    `;
+  }
+  // 關卡 3：南一綜合計算（大數字鍵盤，支援小數點 '.' 與分數 '/' ）
+  else if (gameState.stage === 3) {
+    p.numInput = "";
+    const keys = [
+      { label: '7', cls: '' }, { label: '8', cls: '' }, { label: '9', cls: '' }, { label: '⌫', cls: 'action-del' },
+      { label: '4', cls: '' }, { label: '5', cls: '' }, { label: '6', cls: '' }, { label: 'C', cls: 'action-del' },
+      { label: '1', cls: '' }, { label: '2', cls: '' }, { label: '3', cls: '' }, { label: '.', cls: 'sym-btn' },
+      { label: '0', cls: '' }, { label: '/', cls: 'sym-btn' }
+    ];
+    container.innerHTML = `
+      <div class="numpad-container">
+        <div class="num-display">
+          <span id="${team}-num-val">0</span>
+          <span class="num-unit">${qObj.unit}</span>
+        </div>
+        <div class="numpad-grid">
+          ${keys.map(k => `<button class="num-btn ${k.cls}" onclick="pressNum('${team}', '${k.label}')">${k.label}</button>`).join('')}
+          <button class="num-btn action-ok" onclick="submitNum('${team}')">✅ 確認送出</button>
+        </div>
+      </div>
+    `;
+  }
+}
+
+/* 關卡 1 互動 */
+function pickNounCard(team, word, btnIdx) {
+  const p = gameState.players[team];
+  if (p.frozen || p.formulaNouns.length >= 3) return;
+  const btn = document.getElementById(`${team}-noun-${btnIdx}`);
+  if (!btn || btn.disabled) return;
+
+  btn.disabled = true;
+  const slotIdx = p.formulaNouns.length;
+  p.formulaNouns.push(word);
+  const slotEl = document.getElementById(`${team}-slot-${slotIdx}`);
+  slotEl.textContent = word;
+  slotEl.classList.add('filled');
+}
+
+function pickOpCard(team, opSymbol, btnIdx) {
+  const p = gameState.players[team];
+  if (p.frozen) return;
+  p.formulaOp = opSymbol;
+  const opSlot = document.getElementById(`${team}-slot-op`);
+  opSlot.textContent = opSymbol;
+  opSlot.classList.add('filled');
+  [0, 1].forEach(i => {
+    const b = document.getElementById(`${team}-op-${i}`);
+    if (b) b.disabled = (i === btnIdx);
+  });
+}
+
+function clearFormula(team) {
+  const p = gameState.players[team];
+  if (p.frozen) return;
+  p.formulaNouns = [];
+  p.formulaOp = null;
+  [0, 1, 2].forEach(i => {
+    const slotEl = document.getElementById(`${team}-slot-${i}`);
+    if (slotEl) {
+      slotEl.textContent = `名詞${i + 1}`;
+      slotEl.classList.remove('filled');
+    }
+    const btn = document.getElementById(`${team}-noun-${i}`);
+    if (btn) btn.disabled = false;
+  });
+  const opSlot = document.getElementById(`${team}-slot-op`);
+  if (opSlot) {
+    opSlot.textContent = '符號';
+    opSlot.classList.remove('filled');
+  }
+  [0, 1].forEach(i => {
+    const b = document.getElementById(`${team}-op-${i}`);
+    if (b) b.disabled = false;
+  });
+}
+
+function submitFormula(team) {
+  const p = gameState.players[team];
+  if (p.frozen || p.formulaNouns.length < 3 || !p.formulaOp) return;
+  const qObj = p.questions[p.qIndex];
+  const userSeq = [p.formulaNouns[0], p.formulaOp, p.formulaNouns[1], "=", p.formulaNouns[2]];
+  const isCorrect = userSeq.join('') === qObj.ans.join('');
+  handleAnswerResult(team, isCorrect, userSeq.join(' '), qObj.ans.join(' '));
+}
+
+/* 關卡 2 互動 */
+function submitChoice(team, isCorrect, chosenText) {
+  const p = gameState.players[team];
+  if (p.frozen) return;
+  const qObj = p.questions[p.qIndex];
+  handleAnswerResult(team, isCorrect, chosenText, qObj.options[qObj.correct]);
+}
+
+/* 關卡 3 互動（支援小數與分數格式解析） */
+function pressNum(team, key) {
+  const p = gameState.players[team];
+  if (p.frozen) return;
+  if (key === 'C') {
+    p.numInput = '';
+  } else if (key === '⌫') {
+    p.numInput = p.numInput.slice(0, -1);
+  } else {
+    if (key === '.' && p.numInput.includes('.')) return;
+    if (key === '/' && p.numInput.includes('/')) return;
+    if (p.numInput.length < 8) {
+      p.numInput += key;
+    }
+  }
+  document.getElementById(`${team}-num-val`).textContent = p.numInput || '0';
+}
+
+function parseNumericAnswer(str) {
+  if (str.includes('/')) {
+    const parts = str.split('/');
+    if (parts.length === 2 && parseFloat(parts[1]) !== 0) {
+      return parseFloat(parts[0]) / parseFloat(parts[1]);
+    }
+    return NaN;
+  }
+  return parseFloat(str);
+}
+
+function submitNum(team) {
+  const p = gameState.players[team];
+  if (p.frozen || p.numInput === '') return;
+  const qObj = p.questions[p.qIndex];
+  const val = parseNumericAnswer(p.numInput);
+  const isCorrect = !isNaN(val) && Math.abs(val - qObj.ans) < 0.02;
+  handleAnswerResult(team, isCorrect, `${p.numInput} ${qObj.unit}`, `${qObj.ans} ${qObj.unit}`);
+}
+
+/* ==================== 8. 核心計分、接力換棒、寶箱與防亂猜鷹架 ==================== */
+function showToast(team, text, color = '#00f5d4') {
+  const zone = document.getElementById(`zone-${team}`);
+  const toast = document.createElement('div');
+  toast.className = 'float-toast';
+  toast.style.color = color;
+  toast.innerHTML = text;
+  zone.appendChild(toast);
+  setTimeout(() => toast.remove(), 980);
+}
+
+function handleAnswerResult(team, isCorrect, userAnsStr, correctAnsStr) {
+  const p = gameState.players[team];
+  const qObj = p.questions[p.qIndex];
+
+  if (isCorrect) {
+    AudioEngine.correct();
+    RaceTrack.triggerBoost(team); // 賽車噴火加速！
+
+    p.combo++;
+    if (p.combo > p.maxCombo) p.maxCombo = p.combo;
+    p.correctCount++;
+
+    const elapsedSec = (Date.now() - p.qStartTime) / 1000;
+    const speedBonus = Math.max(10, Math.round(100 - elapsedSec * 8));
+    let gained = 100 + speedBonus;
+    if (p.combo >= 2) gained = Math.round(gained * 1.5);
+    if (gameState.isFrenzy) gained *= 2;
+
+    p.score += gained;
+    p.qIndex++;
+    updateHUD(team);
+
+    const flameTag = p.combo >= 2 ? `<br><span style="font-size:1.25rem; color:#ffb703;">🔥 ${p.combo}連擊火焰！</span>` : '';
+    showToast(team, `+${gained} 分！${flameTag}`, '#00f5d4');
+
+    // 判斷是否觸發「4人接力換棒」（每答對 2 題換下一棒，且尚未完賽）
+    if (gameState.playMode === 'relay' && p.correctCount % 2 === 0 && p.qIndex < 8) {
+      p.runnerNum++;
+      updateHUD(team);
+      triggerRelaySwitch(team, () => {
+        triggerMysteryChest(team);
+      });
+    } else if (p.correctCount % 2 === 0 && p.qIndex < 8) {
+      triggerMysteryChest(team);
+    } else {
+      renderQuestion(team);
+    }
+  } else {
+    AudioEngine.wrong();
+    p.combo = 0;
+    updateHUD(team);
+
+    gameState.wrongLogs.push({
+      teamName: p.name,
+      teamColor: team === 'red' ? '#e63946' : '#2a6f97',
+      question: qObj.q,
+      userAns: userAnsStr,
+      correctAns: correctAnsStr,
+      tip: qObj.tip
+    });
+
+    // 操作區左右劇烈震動 0.4 秒
+    const zoneEl = document.getElementById(`zone-${team}`);
+    zoneEl.classList.remove('shake-anim');
+    void zoneEl.offsetWidth;
+    zoneEl.classList.add('shake-anim');
+
+    p.frozen = true;
+    const maskEl = document.getElementById(`${team}-mask`);
+    const svgHtml = (gameState.stage === 1 || gameState.stage === 3) ? buildSegmentSVG(qObj) : '';
+
+    maskEl.className = 'overlay-mask active';
+    maskEl.innerHTML = `
+      <h2 style="color:#ffccd1; font-size:1.6rem; margin:0;">❌ 答錯了！連擊中斷</h2>
+      <div class="tip-box">💡 ${qObj.tip}</div>
+      ${svgHtml}
+    `;
+
+    setTimeout(() => {
+      p.frozen = false;
+      maskEl.classList.remove('active');
+      if (gameState.stage === 1) clearFormula(team);
+      if (gameState.stage === 3) pressNum(team, 'C');
+    }, 2200);
+  }
+}
+
+/* 4人接力賽「擊掌換人！」3秒倒數 */
+function triggerRelaySwitch(team, onComplete) {
+  const p = gameState.players[team];
+  p.frozen = true;
+  AudioEngine.relayBell();
+  const maskEl = document.getElementById(`${team}-mask`);
+  maskEl.className = 'overlay-mask active';
+
+  let count = 3;
+  const updateBanner = () => {
+    maskEl.innerHTML = `
+      <div style="font-size:3rem;">✋⚡</div>
+      <h2 style="color:var(--gold); font-size:1.9rem; margin:4px 0;">擊掌換人！請第 ${p.runnerNum} 棒上場！</h2>
+      <div style="font-size:2.8rem; font-weight:900; color:#00f5d4;">${count}</div>
+    `;
+  };
+  updateBanner();
+
+  const relayTimer = setInterval(() => {
+    count--;
+    if (count > 0) {
+      updateBanner();
+    } else {
+      clearInterval(relayTimer);
+      p.frozen = false;
+      maskEl.classList.remove('active');
+      onComplete();
+    }
+  }, 1000);
+}
+
+/* 神秘寶箱機制（1.5 秒限時點擊） */
+function triggerMysteryChest(team) {
+  const p = gameState.players[team];
+  p.frozen = true;
+  const maskEl = document.getElementById(`${team}-mask`);
+  maskEl.className = 'overlay-mask active';
+  let chestPicked = false;
+
+  maskEl.innerHTML = `
+    <h2 style="color:var(--gold); font-size:1.65rem; margin:0;">🎁 累積答對 ${p.correctCount} 題！神秘寶箱！</h2>
+    <p style="color:#fff; margin:5px 0;">1.5 秒內快選一個寶箱！</p>
+    <div class="chest-row">
+      <button class="chest-btn" onclick="openChest('${team}', 0)">🎁</button>
+      <button class="chest-btn" onclick="openChest('${team}', 1)">🎁</button>
+      <button class="chest-btn" onclick="openChest('${team}', 2)">🎁</button>
+    </div>
+  `;
+
+  window.openChest = function(t, idx) {
+    if (t !== team || chestPicked) return;
+    chestPicked = true;
+    AudioEngine.chest();
+
+    const rewards = [
+      { type: 'bonus', label: '🌟 幸運星！額外 +150 分！' },
+      { type: 'steal', label: '🦹 怪盜登場！偷取對手 100 分！' },
+      { type: 'freeze', label: '❄️ 急凍術！冰封對手按鈕 3 秒！' },
+      { type: 'miss', label: '💨 銘謝惠顧（空寶箱）！' }
+    ];
+    const pick = rewards[Math.floor(Math.random() * rewards.length)];
+    const oppTeam = team === 'red' ? 'blue' : 'red';
+    const opp = gameState.players[oppTeam];
+
+    if (pick.type === 'bonus') {
+      p.score += 150;
+      showToast(team, '+150 分！', '#ffb703');
+    } else if (pick.type === 'steal') {
+      const stolen = Math.min(100, opp.score);
+      opp.score -= stolen;
+      p.score += stolen;
+      showToast(team, `偷取 +${stolen} 分！`, '#ffb703');
+      showToast(oppTeam, `被偷走 -${stolen} 分！`, '#ff4d6d');
+    } else if (pick.type === 'freeze') {
+      freezeOpponent(oppTeam, 3000);
+    }
+
+    updateHUD('red');
+    updateHUD('blue');
+
+    maskEl.innerHTML = `<h2 style="color:var(--gold); font-size:1.75rem;">${pick.label}</h2>`;
+    setTimeout(() => {
+      p.frozen = false;
+      renderQuestion(team);
+    }, 900);
+  };
+
+  setTimeout(() => {
+    if (!chestPicked) {
+      chestPicked = true;
+      p.frozen = false;
+      renderQuestion(team);
+    }
+  }, 1500);
+}
+
+/* 結冰道具：對方操作區覆蓋半透明藍色冰霜與雪花特效 3 秒 */
+function freezeOpponent(oppTeam, durationMs) {
+  const opp = gameState.players[oppTeam];
+  if (opp.finished) return;
+  opp.frozen = true;
+  const maskEl = document.getElementById(`${oppTeam}-mask`);
+  maskEl.className = 'overlay-mask ice-mask active';
+  maskEl.innerHTML = `
+    <div class="snowflake-anim">❄️ 🌨️ ❄️</div>
+    <h2 style="color:#ffffff; font-size:1.95rem; margin:6px 0; text-shadow:0 2px 8px #023e8a;">遭到對手冰霜結冰攻擊！</h2>
+    <p style="font-size:1.25rem; color:#caf0f8; font-weight:bold;">操作區冰封 3 秒鐘！</p>
+  `;
+  setTimeout(() => {
+    opp.frozen = false;
+    if (!opp.finished) {
+      maskEl.className = 'overlay-mask';
+    }
+  }, durationMs);
+}
+
+/* ==================== 9. 遊戲結束、頒獎台與全螢幕彩紙 ==================== */
+function endGame() {
+  clearInterval(gameState.timerId);
+  AudioEngine.stopBGM();
+  RaceTrack.stop();
+  document.body.classList.remove('frenzy-mode');
+  AudioEngine.fanfare();
+
+  const red = gameState.players.red;
+  const blue = gameState.players.blue;
+
+  saveScoreToLeaderboard(red.name, gameState.stage, red.score);
+  saveScoreToLeaderboard(blue.name, gameState.stage, blue.score);
+
+  const ranking = [
+    { ...red, color: '🔴' },
+    { ...blue, color: '🔵' }
+  ].sort((a, b) => b.score - a.score);
+
+  const first = ranking[0];
+  const second = ranking[1];
+
+  const podiumEl = document.getElementById('podium-area');
+  podiumEl.innerHTML = `
+    <div class="podium-pillar">
+      <div class="podium-info">
+        <div class="crown">🥈</div>
+        <div class="name">${second.color} ${second.name}</div>
+        <div class="pts">${second.score} 分</div>
+        <div class="stat">最高連擊：${second.maxCombo} 題</div>
+      </div>
+      <div class="pillar-block pillar-2">2</div>
+    </div>
+    <div class="podium-pillar">
+      <div class="podium-info">
+        <div class="crown">👑</div>
+        <div class="name">${first.color} ${first.name}</div>
+        <div class="pts">${first.score} 分</div>
+        <div class="stat">最高連擊：${first.maxCombo} 題</div>
+      </div>
+      <div class="pillar-block pillar-1">1</div>
+    </div>
+  `;
+
+  const wrongListEl = document.getElementById('wrong-list');
+  if (gameState.wrongLogs.length === 0) {
+    wrongListEl.innerHTML = `<p style="color:#00f5d4; font-size:1.1rem;">🌟 太神啦！本場比賽雙方零失誤，全部觀念都完全正確！</p>`;
+  } else {
+    wrongListEl.innerHTML = gameState.wrongLogs.map(item => `
+      <div class="wrong-item">
+        <div>
+          <span class="wrong-team-tag" style="background:${item.teamColor};">${item.teamName}</span>
+          <strong>題目：</strong>${item.question}
+        </div>
+        <div style="margin-top:4px; color:#ffccd1;">
+          ❌ 誤答：${item.userAns} ｜ ✅ 正解：<strong style="color:#00f5d4;">${item.correctAns}</strong>
+        </div>
+        <div style="margin-top:4px; color:#ffd166;">💡 解析：${item.tip}</div>
+      </div>
+    `).join('');
+  }
+
+  switchScreen('result-screen');
+  ConfettiFX.start();
+}
+
+/* ==================== 10. localStorage 班級排行榜 ==================== */
+const STORAGE_KEY = 'nani_g6_speed_leaderboard';
+const STAGE_NAMES = {
+  1: '關卡1：公式卡牌戰',
+  2: '關卡2：單位換算王',
+  3: '關卡3：南一綜合計算'
+};
+
+function saveScoreToLeaderboard(name, stage, score) {
+  if (score <= 0) return;
+  const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  list.push({
+    name,
+    stage: STAGE_NAMES[stage],
+    score,
+    date: Date.now()
+  });
+  list.sort((a, b) => b.score - a.score);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 10)));
+}
+
+function openLeaderboard() {
+  const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  const tbody = document.getElementById('rank-tbody');
+  if (list.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4" style="color:#aaa;">目前尚無挑戰紀錄，快來搶下第一名！</td></tr>`;
+  } else {
+    tbody.innerHTML = list.map((row, idx) => `
+      <tr>
+        <td>${idx === 0 ? '👑 1' : idx === 1 ? '🥈 2' : idx === 2 ? '🥉 3' : idx + 1}</td>
+        <td style="font-weight:bold;">${row.name}</td>
+        <td>${row.stage}</td>
+        <td style="color:var(--gold); font-weight:bold;">${row.score} 分</td>
+      </tr>
+    `).join('');
+  }
+  document.getElementById('pwd-bar').classList.remove('active');
+  document.getElementById('rank-modal').classList.add('active');
+}
+
+function closeLeaderboard() {
+  document.getElementById('rank-modal').classList.remove('active');
+}
+
+function togglePwdPrompt() {
+  const bar = document.getElementById('pwd-bar');
+  bar.classList.toggle('active');
+  document.getElementById('pwd-input').value = '';
+  document.getElementById('pwd-msg').textContent = '輸入管理密碼(1234)：';
+  document.getElementById('pwd-msg').style.color = '#ffd166';
+}
+
+function confirmClearLeaderboard() {
+  const val = document.getElementById('pwd-input').value;
+  const msg = document.getElementById('pwd-msg');
+  if (val === '1234') {
+    localStorage.removeItem(STORAGE_KEY);
+    openLeaderboard();
+  } else {
+    msg.textContent = '❌ 密碼錯誤，請重試：';
+    msg.style.color = '#ffccd1';
+  }
+}
+</script>
+</body>
+</html>
