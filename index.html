@@ -311,8 +311,13 @@
     flex-direction: column;
   }
   .arena.tabletop-mode .player-zone.blue {
+    order: 1;
     transform: rotate(180deg);
     border-bottom: 4px solid var(--gold);
+    border-right: none;
+  }
+  .arena.tabletop-mode .player-zone.red {
+    order: 2;
     border-right: none;
   }
 
